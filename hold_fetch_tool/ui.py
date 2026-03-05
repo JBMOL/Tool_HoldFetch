@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from maya import cmds  # type: ignore
 
-from .constants import TOOL_VERSION, WINDOW_NAME
+from .constants import TOOL_VERSION, TOOL_DATE, TOOL_AUTHOR, WINDOW_NAME, TOOL_NAME
 from .paths import default_holdfetch_dir, ensure_dir
 from . import core
 
@@ -58,9 +58,12 @@ def show_ui():
     cmds.separator(style="in", height=10)
 
     # Header row
-    cmds.rowLayout(numberOfColumns=3, adjustableColumn=2, columnWidth=[(1, 80), (2, 160), (3, 60)])
+    cmds.rowLayout(numberOfColumns=3, adjustableColumn=2, columnWidth=[(1, 57), (2, 60), (3, 80)])
     cmds.text(label="")
-    cmds.text(label="~Hold & Fetch~")
+    cmds.text(
+        label=f"~{TOOL_NAME}~",
+        annotation=f"{TOOL_AUTHOR} | {TOOL_DATE}"
+    )
     lock_checkbox = cmds.checkBox(label="Lock", value=True)
     cmds.setParent("..")
 
