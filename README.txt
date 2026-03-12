@@ -1,15 +1,70 @@
-Hold & Fetch (Modular)
+Hold & Fetch
+Maya Utility Tool
+Version 1.3
 
-Changes vs original:
-- Default HoldPath is now computed automatically per-user:
-  Desktop/TEMP/HoldFetch (created if missing)
-- Added a '...' Browse button to choose a different folder via fileDialog2
+Hold & Fetch is a simple Maya utility that lets users temporarily store selected objects and quickly fetch them back into the scene. 
+It uses a temporary file saved by default on the user’s PC and provides a minimal UI.
 
-Modules:
-- hold_fetch_tool/paths.py     : desktop detection + default path + mkdir
-- hold_fetch_tool/core.py      : hold/fetch logic
-- hold_fetch_tool/ui.py        : Maya cmds window
-- hold_fetch_tool/launcher.py  : entrypoint
+Author
+JaimeBM
+https://github.com/JBMOL
 
-Single-file launcher:
-- HoldFetch_Launcher.py
+
+FEATURES
+
+• Quickly store and retrieve object states using Hold / Fetch.
+• Default Hold path automatically created per user.
+• Custom Hold directory can be selected using the Browse button.
+• Simple and lightweight Maya UI.
+• Modular architecture for easier maintenance.
+
+
+DEFAULT HOLD LOCATION
+
+By default the tool creates a folder at:
+
+Desktop/TEMP/HoldFetch
+
+If the folder does not exist it will be created automatically.
+
+You can also choose a different location using the "..." Browse button.
+
+
+MODULE STRUCTURE
+
+hold_fetch_tool/
+    paths.py      - Desktop detection and default path creation
+    core.py       - Hold / Fetch logic
+    ui.py         - Maya UI
+    launcher.py   - Tool entry point
+
+HoldFetch_Launcher.py
+    Standalone launcher for running the tool
+
+
+INSTALLATION
+
+1. Open Maya
+2. Drag "install_holdfetch.py" into the Maya viewport
+3. A shelf button will be created automatically
+
+
+RUNNING THE TOOL
+
+Click the HoldFetch shelf button
+
+or run in the Script Editor:
+
+import HoldFetch_Launcher
+HoldFetch_Launcher.run()
+
+
+COMPATIBILITY
+
+Tested with:
+Autodesk Maya 2026
+
+
+LICENSE
+
+See LICENSE file included in this package.
