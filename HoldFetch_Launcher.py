@@ -17,7 +17,7 @@ Usage from Maya (Script Editor / Shelf):
 ---------------------------------------
 import importlib.util, sys
 
-p = r"E:/00_Programas/AutodeskMaya/Maya2026/Tools/00_Tools/2026/Tool_HoldFetch/HoldFetch_Launcher.py"
+p = r"Toolkit/HoldFetch_Launcher.py"  # Update to your actual path
 
 spec = importlib.util.spec_from_file_location("HoldFetch_Launcher", p)
 mod = importlib.util.module_from_spec(spec)
@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import os
 import sys
+import importlib
 
 
 def _ensure_package_on_syspath():
@@ -43,17 +44,11 @@ def _ensure_package_on_syspath():
 def launch():
     _ensure_package_on_syspath()
 
-    import importlib
-    import hold_fetch_tool
-    import hold_fetch_tool.launcher
-    import hold_fetch_tool.ui
-    import hold_fetch_tool.core
-    import hold_fetch_tool.paths
+    package_name = "hold_fetch_tool"
 
-    importlib.reload(hold_fetch_tool.paths)
-    importlib.reload(hold_fetch_tool.core)
-    importlib.reload(hold_fetch_tool.ui)
-    importlib.reload(hold_fetch_tool.launcher)
+    for module_name in list(sys.modules):
+        if module_name.startswith(package_name):
+            importlib.reload(sys.modules[module_name])
 
     from hold_fetch_tool import launcher as pkg_launcher
     return pkg_launcher.launch()
