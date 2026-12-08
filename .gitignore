@@ -5,6 +5,9 @@ __pycache__/
 # VS Code
 .vscode/
 
+# Documentation
+docs/
+
 # OS
 .DS_Store
 Thumbs.db

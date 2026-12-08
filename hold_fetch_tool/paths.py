@@ -38,6 +38,6 @@ def default_holdfetch_dir() -> str:
 
 def ensure_dir(path: str) -> str:
     """Create the directory if missing; returns the same path."""
-    if path and not os.path.exists(path):
-        os.makedirs(path)
+    if path and not os.path.isdir(path):
+        os.makedirs(path, exist_ok=True)
     return path

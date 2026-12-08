@@ -1,6 +1,6 @@
 Hold & Fetch
 Maya Utility Tool
-Version 1.3
+Version 1.4
 
 Hold & Fetch is a simple Maya utility that lets users temporarily store selected objects and quickly fetch them back into the scene. 
 It uses a temporary file saved by default on the user’s PC and provides a minimal UI.
@@ -47,6 +47,9 @@ INSTALLATION
 1. Open Maya
 2. Drag "install_holdfetch.py" into the Maya viewport
 3. A shelf button will be created automatically
+
+If updating from an earlier version, restart Maya before reinstalling so Maya
+does not reuse a previously loaded installer.
 
 
 RUNNING THE TOOL

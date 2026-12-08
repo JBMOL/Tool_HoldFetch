@@ -1,9 +1,10 @@
+import importlib
 import os
 import shutil
+import sys
+import tempfile
 import maya.cmds as cmds
 import maya.mel as mel
-
-from hold_fetch_tool.constants import TOOL_NAME, TOOL_VERSION, TOOL_AUTHOR
 
 def install():
     user_scripts = cmds.internalVar(userScriptDir=True)
@@ -21,11 +22,61 @@ def install():
     if not os.path.exists(source_launcher):
         raise RuntimeError("'HoldFetch_Launcher.py' was not found.")
 
-    if os.path.exists(destination_tool_dir):
-        shutil.rmtree(destination_tool_dir)
+    staging_dir = tempfile.mkdtemp(prefix="holdfetch_install_", dir=user_scripts)
+    staged_tool_dir = os.path.join(staging_dir, "hold_fetch_tool")
+    staged_launcher = os.path.join(staging_dir, "HoldFetch_Launcher.py")
+    backup_tool_dir = os.path.join(staging_dir, "previous_hold_fetch_tool")
+    backup_launcher = os.path.join(staging_dir, "previous_HoldFetch_Launcher.py")
+    cleanup_staging = True
 
-    shutil.copytree(source_tool_dir, destination_tool_dir)
-    shutil.copy2(source_launcher, destination_launcher)
+    try:
+        shutil.copytree(source_tool_dir, staged_tool_dir)
+        shutil.copy2(source_launcher, staged_launcher)
+
+        tool_backed_up = False
+        launcher_backed_up = False
+        tool_installed = False
+        launcher_installed = False
+        try:
+            if os.path.exists(destination_tool_dir):
+                os.replace(destination_tool_dir, backup_tool_dir)
+                tool_backed_up = True
+            if os.path.exists(destination_launcher):
+                os.replace(destination_launcher, backup_launcher)
+                launcher_backed_up = True
+
+            os.replace(staged_tool_dir, destination_tool_dir)
+            tool_installed = True
+            os.replace(staged_launcher, destination_launcher)
+            launcher_installed = True
+        except Exception:
+            try:
+                if launcher_installed:
+                    os.remove(destination_launcher)
+                if tool_installed:
+                    shutil.rmtree(destination_tool_dir)
+                if launcher_backed_up:
+                    os.replace(backup_launcher, destination_launcher)
+                if tool_backed_up:
+                    os.replace(backup_tool_dir, destination_tool_dir)
+            except Exception as rollback_error:
+                cleanup_staging = False
+                raise RuntimeError(
+                    f"Installation rollback failed. Backups were kept at: {staging_dir}"
+                ) from rollback_error
+            raise
+    finally:
+        if cleanup_staging:
+            shutil.rmtree(staging_dir)
+
+    for module_name in tuple(sys.modules):
+        if (
+            module_name == "HoldFetch_Launcher"
+            or module_name == "hold_fetch_tool"
+            or module_name.startswith("hold_fetch_tool.")
+        ):
+            del sys.modules[module_name]
+    importlib.invalidate_caches()
 
 
 def create_shelf_button():
@@ -52,15 +103,21 @@ def create_shelf_button():
 
 
 def onMayaDroppedPythonFile(*args):
-    install()
-    create_shelf_button()
+    try:
+        install()
+        from hold_fetch_tool.constants import TOOL_NAME, TOOL_VERSION, TOOL_AUTHOR
 
-    cmds.confirmDialog(
-        title=f"{TOOL_NAME} Installed",
-        message=(
-            f"{TOOL_NAME} v{TOOL_VERSION} has been installed successfully.\n\n"
-            "A shelf button has been created for quick access.\n\n"
-            f"Author: {TOOL_AUTHOR}"
-        ),
-        button=["OK"]
-    )
+        create_shelf_button()
+
+        cmds.confirmDialog(
+            title=f"{TOOL_NAME} Installed",
+            message=(
+                f"{TOOL_NAME} v{TOOL_VERSION} has been installed successfully.\n\n"
+                "A shelf button has been created for quick access.\n\n"
+                f"Author: {TOOL_AUTHOR}"
+            ),
+            button=["OK"]
+        )
+    finally:
+        if __name__ != "__main__":
+            sys.modules.pop(__name__, None)
